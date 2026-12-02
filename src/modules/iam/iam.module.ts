@@ -23,6 +23,7 @@ import { AccesoAprendicesService } from './application/services/acceso-aprendice
 // Rostro
 import { ReconocimientoRostroService } from './infrastructure/services/reconocimiento-rostro.service';
 import { LoginRostroUseCase } from './application/use-cases/usuarios/login-rostro.use-case';
+import { LoginBiometricoUseCase } from './application/use-cases/usuarios/login-biometrico.use-case';
 
 // Rol
 import { RolOrmEntity } from './infrastructure/persistence/entities/rol.orm-entity';
@@ -146,6 +147,7 @@ import { PermisosGuard } from './infrastructure/http/guards/permisos.guard';
     SemillaIamService,
     // Usuario
     LoginRostroUseCase,
+    LoginBiometricoUseCase,
     ReconocimientoRostroService,
     CrearUsuarioUseCase,
     ActualizarUsuarioUseCase,
