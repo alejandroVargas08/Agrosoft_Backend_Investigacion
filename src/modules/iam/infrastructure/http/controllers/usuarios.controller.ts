@@ -13,6 +13,8 @@ import { LoginUsuarioDto } from '../../../application/dto/usuarios/login-usuario
 import { AprobarRegistroDto, CambiarProgramaUsuarioDto, CambiarRolUsuarioDto, CrearUsuarioAdminDto, RechazarRegistroDto, RestablecerContrasenaAdminDto } from '../../../application/dto/usuarios/administrar-usuario.dto';
 import { LoginRostroDto } from '../../../application/dto/usuarios/login-rostro.dto';
 import { LoginRostroUseCase } from '../../../application/use-cases/usuarios/login-rostro.use-case';
+import { LoginBiometricoDto } from '../../../application/dto/usuarios/login-biometrico.dto';
+import { LoginBiometricoUseCase } from '../../../application/use-cases/usuarios/login-biometrico.use-case';
 import { GuardarFotosRostroDto } from '../../../application/dto/usuarios/guardar-fotos-rostro.dto';
 import { ActualizarMiPerfilDto } from '../../../application/dto/usuarios/actualizar-mi-perfil.dto';
 import { ReconocimientoRostroService } from '../../services/reconocimiento-rostro.service';
@@ -40,6 +42,7 @@ export class UsuarioController {
     private readonly administrarUsuarioUseCase: AdministrarUsuarioUseCase,
     private readonly loginRostroUseCase: LoginRostroUseCase,
     private readonly reconocimiento: ReconocimientoRostroService,
+    private readonly loginBiometricoUseCase: LoginBiometricoUseCase,
   ) {}
 
   @Post()
@@ -62,6 +65,12 @@ export class UsuarioController {
   @Post('login-rostro')
   loginRostro(@Body() dto: LoginRostroDto) {
     return this.loginRostroUseCase.ejecutar(dto);
+  }
+
+  // Rostro, voz o postura con los modelos de Teachable Machine (solo cuentas en BIOMETRIA_CORREOS)
+  @Post('login-biometrico')
+  loginBiometrico(@Body() dto: LoginBiometricoDto) {
+    return this.loginBiometricoUseCase.ejecutar(dto);
   }
 
   @Get('mi-perfil')
