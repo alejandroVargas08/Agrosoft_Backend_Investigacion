@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Delete, Body, Param, ParseIntPipe } from '@nestjs/common';
+import { Controller, Get, Post, Delete, Body, Param, ParseIntPipe, Query, BadRequestException } from '@nestjs/common';
 import { CrearSensorLecturaUseCase } from '../../../application/use-cases/sensor-lecturas/crear-sensor-lectura.use-case';
 import { ObtenerSensorLecturaUseCase } from '../../../application/use-cases/sensor-lecturas/obtener-sensor-lectura.use-case';
 import { ListarSensorLecturasUseCase } from '../../../application/use-cases/sensor-lecturas/listar-sensor-lecturas.use-case';
@@ -27,8 +27,14 @@ export class SensorLecturasController {
   }
 
   @Get('sensor/:sensorId')
-  listarPorSensor(@Param('sensorId', ParseIntPipe) sensorId: number) {
-    return this.listarLecturasPorSensorUseCase.execute(sensorId);
+  listarPorSensor(@Param('sensorId', ParseIntPipe) sensorId: number, @Query('desde') desde?: string) {
+    // ?desde=2026-12-01T00:00:00Z limita el historial; sin el parametro se devuelve todo.
+    let fecha: Date | undefined;
+    if (desde) {
+      fecha = new Date(desde);
+      if (Number.isNaN(fecha.getTime())) throw new BadRequestException('El parámetro "desde" debe ser una fecha ISO 8601');
+    }
+    return this.listarLecturasPorSensorUseCase.execute(sensorId, fecha);
   }
 
   @Get(':id')

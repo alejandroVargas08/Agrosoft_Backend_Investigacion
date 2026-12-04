@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   db:
     image: postgis/postgis:16-3.4
@@ -12,4 +10,7 @@ services:
       POSTGRES_DB: ${DB_NAME}
     container_name: Agrosoft_DB
     volumes:
-      - ./postgres:/var/lib/postgresql/data
+      - agrosoft_data:/var/lib/postgresql/data
+
+volumes:
+  agrosoft_data:

@@ -10,7 +10,10 @@ export class ListarLecturasPorSensorUseCase {
     private readonly sensorLecturaRepository: SensorLecturaRepositoryPort,
   ) {}
 
-  async execute(sensorId: number): Promise<SensorLectura[]> {
-    return this.sensorLecturaRepository.listarPorSensorId(sensorId);
+  /** Ordenadas por fecha. Con `desde` solo trae las lecturas a partir de esa fecha. */
+  async execute(sensorId: number, desde?: Date): Promise<SensorLectura[]> {
+    return desde
+      ? this.sensorLecturaRepository.listarDesde(sensorId, desde)
+      : this.sensorLecturaRepository.listarPorSensorId(sensorId);
   }
 }

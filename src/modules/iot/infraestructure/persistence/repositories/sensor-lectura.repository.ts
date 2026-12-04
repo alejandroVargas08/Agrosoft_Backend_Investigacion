@@ -34,7 +34,7 @@ export class SensorLecturaRepository implements SensorLecturaRepositoryPort {
   }
 
   async listarPorSensorId(sensorId: number): Promise<SensorLectura[]> {
-    const filas = await this.ormRepository.find({ where: { sensorId } });
+    const filas = await this.ormRepository.find({ where: { sensorId }, order: { fechaLectura: 'ASC' } });
     return filas.map(SensorLecturaMapper.toDomain);
   }
 }
