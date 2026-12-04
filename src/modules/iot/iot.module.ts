@@ -32,6 +32,7 @@ import { ListarLecturasPorSensorUseCase } from './application/use-cases/sensor-l
 import { EliminarSensorLecturaUseCase } from './application/use-cases/sensor-lecturas/eliminar-sensor-lectura.use-case';
 
 import { Module } from '@nestjs/common';
+import { IotEstacionSeed } from './infraestructure/persistence/seeds/iot-estacion.seed';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { SensoresController } from './infraestructure/http/controllers/sensores.controller';
@@ -70,6 +71,8 @@ import { EliminarTipoSensorUseCase } from './application/use-cases/tipos-sensore
     SensorAlertasController,
     IotGlobalConfigController,],
   providers: [
+    IotEstacionSeed,
+
     CrearSensorUseCase,
     ObtenerSensorUseCase,
     ListarSensoresUseCase,
