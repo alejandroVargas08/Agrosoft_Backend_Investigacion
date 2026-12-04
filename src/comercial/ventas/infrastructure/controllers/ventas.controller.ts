@@ -2,8 +2,10 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, ParseIntPipe } from 
 import { VentasService } from '../../application/use-cases/ventas.service';
 import { CreateVentaDto } from '../../application/dto/create-venta.dto';
 import { UpdateVentaDto } from '../../application/dto/update-venta.dto';
+import { Autenticado } from '../../../../modules/iam/infrastructure/http/decorators/autenticado.decorator';
 
 @Controller('ventas')
+@Autenticado()
 export class VentasController {
   constructor(private readonly ventasService: VentasService) {}
 
@@ -25,6 +27,11 @@ export class VentasController {
   @Patch(':id')
   update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateVentaDto) {
     return this.ventasService.update(id, dto);
+  }
+
+  @Patch(':id/pagar')
+  marcarPagada(@Param('id', ParseIntPipe) id: number) {
+    return this.ventasService.marcarPagada(id);
   }
 
   @Patch(':id/anular')

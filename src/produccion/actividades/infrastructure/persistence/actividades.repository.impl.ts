@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { actividadesRepositoryPort } from "../../domain/ports/actividades.repository.port";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import { FindOptionsWhere, In, Repository } from "typeorm";
 import { actividadesOrmEntity } from "./actividades.orm-entity";
 import { Actividades } from "../../domain/entities/actividades.entity";
 
@@ -46,6 +46,25 @@ export class actividadesRepositoryImpl implements actividadesRepositoryPort {
         return ormEntities.map((entity) => this.toDomain(entity));
     }
 
+    async listarVisibles(loteIdsPermitidos: number[] | null, cultivoId?: number): Promise<Actividades[]> {
+        const ormEntities = await this.repository.find({
+            where: this.filtroVisibles(loteIdsPermitidos, cultivoId),
+            order: { fecha: 'DESC', id: 'DESC' },
+        });
+        return ormEntities.map((entity) => this.toDomain(entity));
+    }
+
+    // loteIdsPermitidos en null significa "ve todo"; un arreglo vacio, que no ve nada
+    private filtroVisibles(
+        loteIdsPermitidos: number[] | null,
+        cultivoId?: number,
+    ): FindOptionsWhere<actividadesOrmEntity> {
+        const filtro: FindOptionsWhere<actividadesOrmEntity> = {};
+        if (cultivoId !== undefined) filtro.cultivoId = cultivoId;
+        if (loteIdsPermitidos !== null) filtro.loteId = In(loteIdsPermitidos);
+        return filtro;
+    }
+
     async actualizar(actividad: Actividades): Promise<Actividades> {
         const ormEntity = await this.repository.preload({
             id: actividad.id ?? undefined,
@@ -58,13 +77,13 @@ export class actividadesRepositoryImpl implements actividadesRepositoryPort {
             fecha: actividad.fecha,
             horasActividad: actividad.horasActividad,
             precioHoraActividad: actividad.precioHoraActividad,
-            costoManoObra: actividad.costoManoObra,           // <-- Usando 'actividad'
-            descripcion: actividad.descripcion,               // <-- Usando 'actividad'
-            estado: actividad.estado,                         // <-- Usando 'actividad'
-            creadoPorUsuarioId: actividad.creadoPorUsuarioId, // <-- Usando 'actividad'
-            cantidadPlantas: actividad.cantidadPlantas ?? undefined, // <-- Usando 'actividad'
-            kgRecolectados: actividad.kgRecolectados ?? undefined,   // <-- Usando 'actividad'
-            productoAgroId: actividad.productoAgroId ?? undefined,   // <-- Usando 'actividad'
+            costoManoObra: actividad.costoManoObra,
+            descripcion: actividad.descripcion,
+            estado: actividad.estado,
+            creadoPorUsuarioId: actividad.creadoPorUsuarioId,
+            cantidadPlantas: actividad.cantidadPlantas ?? undefined,
+            kgRecolectados: actividad.kgRecolectados ?? undefined,
+            productoAgroId: actividad.productoAgroId ?? undefined,
         });
 
         if (!ormEntity) {

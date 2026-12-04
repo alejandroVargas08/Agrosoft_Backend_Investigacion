@@ -15,6 +15,7 @@ export interface LotePropiedades {
     area: Area;
     centroide: PuntoGeografico;
     descripcion?: string;
+    programaFormacionId?: number | null;
     estado: EstadoLote;
     createdAt?: Date;
     updatedAt?: Date;
@@ -28,6 +29,7 @@ export class Lote {
     private _area: Area;
     private _centroide: PuntoGeografico;
     private _descripcion?: string;
+    private _programaFormacionId: number | null;
     private _estado: EstadoLote;
     private readonly _createdAt?: Date;
     private _updatedAt?: Date;
@@ -40,6 +42,7 @@ private constructor(props: LotePropiedades) {
     this._area = props.area;
     this._centroide = props.centroide;
     this._descripcion = props.descripcion;
+    this._programaFormacionId = props.programaFormacionId ?? null;
     this._estado = props.estado;
     this._createdAt = props.createdAt;
     this._updatedAt = props.updatedAt;
@@ -65,11 +68,31 @@ actualizarEstado(nuevoEstado: EstadoLote): void {
     this._updatedAt = new Date();
 }
 
+asignarProgramaFormacion(programaFormacionId: number | null): void {
+    if (this._deletedAt) {
+        throw new Error('No se puede cambiar la ficha de un lote eliminado');
+    }
+    this._programaFormacionId = programaFormacionId;
+    this._updatedAt = new Date();
+}
+
 renombrar(nuevoNombre: string): void {
     if (!nuevoNombre || nuevoNombre.trim().length === 0) {
         throw new Error('El nombre del lote no puede quedar vacío');
     }
     this._nombre = nuevoNombre;
+    this._updatedAt = new Date();
+}
+
+editar(cambios: { nombre?: string; descripcion?: string; poligono?: PoligonoGeografico; centroide?: PuntoGeografico; area?: Area }): void {
+    if (this._deletedAt) {
+        throw new Error('No se puede editar un lote eliminado');
+    }
+    if (cambios.nombre !== undefined) this.renombrar(cambios.nombre.trim());
+    if (cambios.descripcion !== undefined) this._descripcion = cambios.descripcion.trim();
+    if (cambios.poligono) this._poligono = cambios.poligono;
+    if (cambios.centroide) this._centroide = cambios.centroide;
+    if (cambios.area) this._area = cambios.area;
     this._updatedAt = new Date();
 }
 
@@ -88,6 +111,7 @@ get poligono() { return this._poligono; }
 get area() { return this._area; }
 get centroide() { return this._centroide; }
 get descripcion() { return this._descripcion; }
+get programaFormacionId() { return this._programaFormacionId; }
 get estado() { return this._estado; }
 get deletedAt() { return this._deletedAt; }
 }

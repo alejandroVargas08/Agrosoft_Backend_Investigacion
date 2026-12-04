@@ -19,6 +19,7 @@ import { ObtenerSensorAlertaUseCase } from './application/use-cases/sensor-alert
 import { ListarSensorAlertasUseCase } from './application/use-cases/sensor-alertas/listar-sensor-alertas.use-case';
 import { ListarAlertasPorSensorUseCase } from './application/use-cases/sensor-alertas/listar-alertas-por-sensor.use-case';
 import { EliminarSensorAlertaUseCase } from './application/use-cases/sensor-alertas/eliminar-sensor-alerta.use-case';
+import { DescartarSensorAlertaUseCase } from './application/use-cases/sensor-alertas/descartar-sensor-alerta.use-case';
 
 import { SensorLecturasController } from './infraestructure/http/controllers/sensor-lecturas.controller';
 import { SensorLecturaOrmEntity } from './infraestructure/persistence/entities/sensor-lectura.orm-entity';
@@ -34,6 +35,7 @@ import { EliminarSensorLecturaUseCase } from './application/use-cases/sensor-lec
 import { Module } from '@nestjs/common';
 import { IotEstacionSeed } from './infraestructure/persistence/seeds/iot-estacion.seed';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { IamModule } from '../iam/iam.module';
 
 import { SensoresController } from './infraestructure/http/controllers/sensores.controller';
 import { TiposSensoresController } from './infraestructure/http/controllers/tipos-sensores.controller';
@@ -50,6 +52,7 @@ import { TIPO_SENSOR_REPOSITORY_TOKEN } from './domain/ports/tipo-sensor.reposit
 import { CrearSensorUseCase } from './application/use-cases/sensores/crear-sensor.use-case';
 import { ObtenerSensorUseCase } from './application/use-cases/sensores/obtener-sensor.use-case';
 import { ListarSensoresUseCase } from './application/use-cases/sensores/listar-sensores.use-case';
+import { ObtenerSensorPublicoUseCase } from './application/use-cases/sensores/obtener-sensor-publico.use-case';
 import { ActualizarSensorUseCase } from './application/use-cases/sensores/actualizar-sensor.use-case';
 import { EliminarSensorUseCase } from './application/use-cases/sensores/eliminar-sensor.use-case';
 
@@ -60,7 +63,10 @@ import { ActualizarTipoSensorUseCase } from './application/use-cases/tipos-senso
 import { EliminarTipoSensorUseCase } from './application/use-cases/tipos-sensores/eliminar-tipo-sensor.use-case';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([SensorOrmEntity,
+  // IamModule trae JwtAuthGuard y PermisosGuard, que usan los @Autenticado
+  // de estos controllers. Sin el, Nest no arranca.
+  imports: [IamModule,
+    TypeOrmModule.forFeature([SensorOrmEntity,
       TipoSensorOrmEntity,
       SensorLecturaOrmEntity,
       SensorAlertaOrmEntity,
@@ -76,6 +82,7 @@ import { EliminarTipoSensorUseCase } from './application/use-cases/tipos-sensore
     CrearSensorUseCase,
     ObtenerSensorUseCase,
     ListarSensoresUseCase,
+    ObtenerSensorPublicoUseCase,
     ActualizarSensorUseCase,
     EliminarSensorUseCase,
     { provide: SENSOR_REPOSITORY_TOKEN, useClass: SensorRepository },
@@ -99,6 +106,7 @@ import { EliminarTipoSensorUseCase } from './application/use-cases/tipos-sensore
     ListarSensorAlertasUseCase,
     ListarAlertasPorSensorUseCase,
     EliminarSensorAlertaUseCase,
+    DescartarSensorAlertaUseCase,
     { provide: SENSOR_ALERTA_REPOSITORY_TOKEN, useClass: SensorAlertaRepository },
 
     CrearIotGlobalConfigUseCase,
@@ -112,6 +120,7 @@ import { EliminarTipoSensorUseCase } from './application/use-cases/tipos-sensore
     TIPO_SENSOR_REPOSITORY_TOKEN,
     SENSOR_LECTURA_REPOSITORY_TOKEN,
     SENSOR_ALERTA_REPOSITORY_TOKEN,
-    IOT_GLOBAL_CONFIG_REPOSITORY_TOKEN,],
+    IOT_GLOBAL_CONFIG_REPOSITORY_TOKEN,
+    ListarSensorAlertasUseCase,],
 })
 export class IotModule {}

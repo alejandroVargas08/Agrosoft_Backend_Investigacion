@@ -1,4 +1,4 @@
-import { Repository } from "typeorm";
+import { In, Repository } from "typeorm";
 import { CultivoRepositoryPort } from "../../domain/ports/cultivo.repository.port";
 import { CultivoOrmEntity } from "./cultivo.orm-entity";
 import { Cultivo } from "../../domain/entities/cultivo.entity";
@@ -26,6 +26,21 @@ export class CultivoRepositoryImpl implements CultivoRepositoryPort {
         return rows.map(row => this.toDomain(row));
     }
 
+    async idsPorLotes(loteIds: number[]): Promise<number[]> {
+        if (loteIds.length === 0) return [];
+        const rows = await this.ormRepo.find({ select: { id: true }, where: { loteId: In(loteIds) } });
+        return rows.map(row => row.id);
+    }
+
+    async listarActivos(ids: number[] | null): Promise<Cultivo[]> {
+        if (ids !== null && ids.length === 0) return [];
+        const rows = await this.ormRepo.find({
+            where: ids === null ? { estado: 'activo' } : { estado: 'activo', id: In(ids) },
+            order: { nombreCultivo: 'ASC' },
+        });
+        return rows.map(row => this.toDomain(row));
+    }
+
     async actualizar(cultivo: Cultivo): Promise<Cultivo> {
         await this.ormRepo.update(cultivo.id!, this.toOrm(cultivo));
         return cultivo;
@@ -45,7 +60,9 @@ export class CultivoRepositoryImpl implements CultivoRepositoryPort {
             row.fechaSiembra, 
             row.fechaFinalizacion, 
             row.costoTotal, 
-            row.estado as any
+            row.estado as any,
+            row.areaM2 ?? null,
+            row.costoEstimado ?? null,
         );
     }
     private toOrm(c: Cultivo) : Partial<CultivoOrmEntity> {
@@ -57,7 +74,9 @@ export class CultivoRepositoryImpl implements CultivoRepositoryPort {
             fechaSiembra: c.fechaSiembra, 
             fechaFinalizacion: c.fechaFinalizacion ?? undefined, 
             costoTotal: c.costoTotal, 
-            estado: c.estado 
+            estado: c.estado,
+            areaM2: c.areaM2,
+            costoEstimado: c.costoEstimado,
         };
     }
 }

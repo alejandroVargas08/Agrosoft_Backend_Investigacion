@@ -1,4 +1,18 @@
-export type EstadoUsuario = 'activo' | 'inactivo' | 'suspendido';
+// 'pendiente' y 'rechazado' son el ciclo de una solicitud de acceso:
+// quien pide ser instructor o administrador nace pendiente y un admin decide.
+export type EstadoUsuario = 'activo' | 'inactivo' | 'suspendido' | 'pendiente' | 'rechazado';
+
+export type RolSolicitado = 'Instructor' | 'Administrador';
+
+export interface SolicitudRegistro {
+  rolSolicitado: RolSolicitado;
+  cargo: string | null;
+  motivo: string | null;
+  fichasACargo: number[];
+  solicitadoEn: string;
+  resueltoEn: string | null;
+  motivoRechazo: string | null;
+}
 
 export class Usuario {
   private constructor(
@@ -19,6 +33,11 @@ export class Usuario {
     private readonly creadoEn: Date,
     private actualizadoEn: Date,
     private eliminadoEn: Date | null,
+    private solicitudRegistro: SolicitudRegistro | null = null,
+    // Cuando esta en true, el login no entrega el token de una: manda un
+    // codigo al correo y lo exige en un segundo paso.
+    private dosPasosActivo: boolean = false,
+    private ubicacion: string | null = null,
   ) {}
 
   static crear(props: {
@@ -32,6 +51,8 @@ export class Usuario {
     correo: string;
     contrasenaHash: string;
     rolId: number;
+    estado?: EstadoUsuario;
+    solicitudRegistro?: SolicitudRegistro | null;
   }): Usuario {
     if (!props.nombre || props.nombre.trim().length === 0) {
       throw new Error('El nombre no puede estar vacío');
@@ -62,13 +83,14 @@ export class Usuario {
       props.correo,
       props.contrasenaHash,
       null,
-      'activo',
+      props.estado ?? 'activo',
       null,
       null,
       props.rolId,
       ahora,
       ahora,
       null,
+      props.solicitudRegistro ?? null,
     );
   }
 
@@ -90,6 +112,9 @@ export class Usuario {
     creadoEn: Date;
     actualizadoEn: Date;
     eliminadoEn: Date | null;
+    solicitudRegistro?: SolicitudRegistro | null;
+    dosPasosActivo?: boolean;
+    ubicacion?: string | null;
   }): Usuario {
     return new Usuario(
       props.id,
@@ -109,6 +134,9 @@ export class Usuario {
       props.creadoEn,
       props.actualizadoEn,
       props.eliminadoEn,
+      props.solicitudRegistro ?? null,
+      props.dosPasosActivo ?? false,
+      props.ubicacion ?? null,
     );
   }
 
@@ -131,7 +159,26 @@ export class Usuario {
   obtenerActualizadoEn(): Date { return this.actualizadoEn; }
   obtenerEliminadoEn(): Date | null { return this.eliminadoEn; }
   estaActivo(): boolean { return this.estado === 'activo' && this.eliminadoEn === null; }
+  obtenerSolicitudRegistro(): SolicitudRegistro | null { return this.solicitudRegistro; }
+  obtenerUbicacion(): string | null { return this.ubicacion; }
+  estaPendiente(): boolean { return this.estado === 'pendiente'; }
   correoEstaVerificado(): boolean { return this.correoVerificadoEn !== null; }
+
+  aprobarRegistro(): void {
+    if (this.estado !== 'pendiente') throw new Error('El usuario no tiene una solicitud pendiente');
+    this.estado = 'activo';
+    if (this.solicitudRegistro) this.solicitudRegistro = { ...this.solicitudRegistro, resueltoEn: new Date().toISOString() };
+    this.actualizadoEn = new Date();
+  }
+
+  rechazarRegistro(motivo: string): void {
+    if (this.estado !== 'pendiente') throw new Error('El usuario no tiene una solicitud pendiente');
+    this.estado = 'rechazado';
+    if (this.solicitudRegistro) {
+      this.solicitudRegistro = { ...this.solicitudRegistro, resueltoEn: new Date().toISOString(), motivoRechazo: motivo };
+    }
+    this.actualizadoEn = new Date();
+  }
 
   activar(): void {
     if (this.estado === 'activo') throw new Error('El usuario ya está activo');
@@ -148,6 +195,22 @@ export class Usuario {
   suspender(): void {
     if (this.estado === 'suspendido') throw new Error('El usuario ya está suspendido');
     this.estado = 'suspendido';
+    this.actualizadoEn = new Date();
+  }
+
+  cambiarNombre(nuevoNombre: string): void {
+    if (!nuevoNombre || nuevoNombre.trim().length === 0) {
+      throw new Error('El nombre no puede estar vacío');
+    }
+    this.nombre = nuevoNombre.trim();
+    this.actualizadoEn = new Date();
+  }
+
+  cambiarApellido(nuevoApellido: string): void {
+    if (!nuevoApellido || nuevoApellido.trim().length === 0) {
+      throw new Error('El apellido no puede estar vacío');
+    }
+    this.apellido = nuevoApellido.trim();
     this.actualizadoEn = new Date();
   }
 
@@ -176,8 +239,21 @@ export class Usuario {
     this.actualizadoEn = new Date();
   }
 
+  cambiarUbicacion(nuevaUbicacion: string | null): void {
+    const limpia = nuevaUbicacion?.trim() ?? '';
+    this.ubicacion = limpia.length > 0 ? limpia : null;
+    this.actualizadoEn = new Date();
+  }
+
   registrarLogin(): void {
     this.lastLoginAt = new Date();
+  }
+
+  tieneDosPasos(): boolean { return this.dosPasosActivo; }
+
+  cambiarDosPasos(activo: boolean): void {
+    this.dosPasosActivo = activo;
+    this.actualizadoEn = new Date();
   }
 
   cambiarAvatar(url: string | null): void {

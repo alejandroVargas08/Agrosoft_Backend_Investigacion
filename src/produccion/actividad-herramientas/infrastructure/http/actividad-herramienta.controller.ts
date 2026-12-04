@@ -5,8 +5,10 @@ import { quitarActividadHerramientaUseCase } from "../../application/use-cases/q
 import { reEstimarActividadHerramientaUseCase } from "../../application/use-cases/reestimar-actividad-herramienta.use.case";
 import { asignarActividadHerramientaDto } from "../../application/dto/asignar-actividad-herramienta.dto";
 import { reEstimarHorasActividadHerramientaDto } from "../../application/dto/reestimar-actividad-herramienta.dto";
+import { AccesoActividad } from '../../../actividades/infrastructure/http/acceso-actividad.decorator';
 
 @Controller('actividad/:actividadId/herramientas')
+@AccesoActividad()
     export class actividadHerramientaController {
         constructor(
             private readonly asignarHerramientaUC: asignarActividadHerramientaUseCase, 
@@ -28,14 +30,15 @@ import { reEstimarHorasActividadHerramientaDto } from "../../application/dto/ree
 
         @Patch(':id/reestimar')
         reestimar(
+            @Param('actividadId', ParseIntPipe) actividadId: number,
             @Param('id', ParseIntPipe) id: number,
             @Body() dto: reEstimarHorasActividadHerramientaDto
         ) {
-            return this.reEstimarHerramientaUC.ejecutar(id, dto.horasEstimadas);
+            return this.reEstimarHerramientaUC.ejecutar(id, dto.horasEstimadas, actividadId);
         }
 
         @Delete(':id')
-        quitar(@Param('id', ParseIntPipe) id: number) {
-            return this.quitarHerramientaUC.ejecutar(id);
+        quitar(@Param('actividadId', ParseIntPipe) actividadId: number, @Param('id', ParseIntPipe) id: number) {
+            return this.quitarHerramientaUC.ejecutar(id, actividadId);
         }
     }

@@ -23,6 +23,12 @@ export class CrearLoteProduccionUseCase {
             dto.costoUnitarioKg,
             dto.costoTotal,
             dto.precioSugeridoKg,
+            dto.destino ?? null,
+            dto.responsable ?? null,
+            dto.observaciones ?? null,
+            dto.fechaCosecha ? new Date(dto.fechaCosecha) : null,
+            dto.cantidad ?? null,
+            dto.unidad ?? null,
         );
         nuevoLote.recalcularCostoTotal();
         return this.loteProduccionRepo.crear(nuevoLote);

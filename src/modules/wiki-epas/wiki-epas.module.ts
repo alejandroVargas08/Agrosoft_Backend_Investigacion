@@ -34,9 +34,16 @@ import { ObtenerEpaUseCase } from './application/use-cases/epas/obtener-epa.use-
 import { ListarEpasUseCase } from './application/use-cases/epas/listar-epas.use-case';
 import { ActualizarEpaUseCase } from './application/use-cases/epas/actualizar-epa.use-case';
 import { EliminarEpaUseCase } from './application/use-cases/epas/eliminar-epa.use-case';
+import { IamModule } from '../iam/iam.module';
+import { ImportarAgroVisionUseCase } from './application/use-cases/epas/importar-agrovision.use-case';
+import { CATALOGO_AGROVISION_TOKEN } from './domain/ports/catalogo-agrovision.port';
+import { AgroVisionAdapter } from './infraestructure/agrovision/agrovision.adapter';
+import { ImportacionInicialAgroVisionService } from './infraestructure/agrovision/importacion-inicial-agrovision.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([EpaOrmEntity, WikiTipoEpaOrmEntity, TipoCultivoWikiOrmEntity])],
+  imports: [
+        IamModule,
+        TypeOrmModule.forFeature([EpaOrmEntity, WikiTipoEpaOrmEntity, TipoCultivoWikiOrmEntity])],
   controllers: [EpasController, WikiTipoEpaController, TiposCultivosWikiController],
   providers: [
     CrearEpaUseCase,
@@ -45,6 +52,9 @@ import { EliminarEpaUseCase } from './application/use-cases/epas/eliminar-epa.us
     ActualizarEpaUseCase,
     EliminarEpaUseCase,
     { provide: EPA_REPOSITORY_TOKEN, useClass: EpaRepository },
+    ImportarAgroVisionUseCase,
+    ImportacionInicialAgroVisionService,
+    { provide: CATALOGO_AGROVISION_TOKEN, useClass: AgroVisionAdapter },
 
     CrearWikiTipoEpaUseCase,
     ObtenerWikiTipoEpaUseCase,
@@ -60,6 +70,6 @@ import { EliminarEpaUseCase } from './application/use-cases/epas/eliminar-epa.us
     EliminarTipoCultivoWikiUseCase,
     { provide: TIPO_CULTIVO_WIKI_REPOSITORY_TOKEN, useClass: TipoCultivoWikiRepository },
   ],
-  exports: [EPA_REPOSITORY_TOKEN, WIKI_TIPO_EPA_REPOSITORY_TOKEN, TIPO_CULTIVO_WIKI_REPOSITORY_TOKEN],
+  exports: [EPA_REPOSITORY_TOKEN, WIKI_TIPO_EPA_REPOSITORY_TOKEN, TIPO_CULTIVO_WIKI_REPOSITORY_TOKEN, ListarEpasUseCase],
 })
 export class WikiEpasModule {}

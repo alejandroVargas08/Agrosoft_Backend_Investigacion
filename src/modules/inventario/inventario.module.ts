@@ -39,12 +39,15 @@ import { CrearInsumoUseCase } from './application/use-cases/insumo/crear-insumo.
 import { ListarInsumosUseCase } from './application/use-cases/insumo/listar-insumos.use-case';
 import { ListarInsumosBajoStockMinimoUseCase } from './application/use-cases/insumo/listar-insumos-bajo-stock-minimo.use-case';
 import { RegistrarMovimientoInsumoUseCase } from './application/use-cases/movimiento/registrar-movimiento-insumo.use-case';
+import { ListarMovimientosUseCase } from './application/use-cases/movimiento/listar-movimientos.use-case';
 import { CrearReservaUseCase } from './application/use-cases/reserva/crear-reserva.use-case';
 import { CancelarReservaUseCase } from './application/use-cases/reserva/cancelar-reserva.use-case';
 import { ConfirmarReservaUseCase } from './application/use-cases/reserva/confirmar-reserva.use-case';
+import { IamModule } from '../iam/iam.module';
 
 @Module({
     imports: [
+        IamModule,
         TypeOrmModule.forFeature([
         AlmacenOrmEntity,
         CategoriaOrmEntity,
@@ -74,6 +77,7 @@ import { ConfirmarReservaUseCase } from './application/use-cases/reserva/confirm
         ListarInsumosUseCase,
         ListarInsumosBajoStockMinimoUseCase,
         RegistrarMovimientoInsumoUseCase,
+        ListarMovimientosUseCase,
         CrearReservaUseCase,
         CancelarReservaUseCase,
         ConfirmarReservaUseCase,
@@ -86,6 +90,8 @@ import { ConfirmarReservaUseCase } from './application/use-cases/reserva/confirm
         { provide: MOVIMIENTO_INSUMO_REPOSITORY_PORT, useClass: MovimientoInsumoTypeOrmRepository },
         { provide: RESERVA_REPOSITORY_PORT, useClass: ReservaTypeOrmRepository },
     ],
-    exports: [],
+    exports: [
+        ListarInsumosBajoStockMinimoUseCase,
+    ],
     })
 export class InventarioModule {}

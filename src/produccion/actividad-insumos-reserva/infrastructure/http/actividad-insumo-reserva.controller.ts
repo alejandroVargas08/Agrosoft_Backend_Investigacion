@@ -5,8 +5,12 @@ import { ajustarActividadInsumoReservaDto } from "../../application/dto/ajustar-
 import { liberarActividadInsumoReservaUseCase } from "../../application/use-cases/liberar-actividad-insumo-reserva.use-case";
 import { reservaActividadInsumoDto } from "../../application/dto/reservar-actividad-insumo-reserva.dto";
 import { ajustarCantidadActividadInsumoReservaUseCase } from "../../application/use-cases/ajustar-cantidad-actividad-insumo-reserva.use-case";
+import { AccesoActividad } from '../../../actividades/infrastructure/http/acceso-actividad.decorator';
+import { PermitirEjecutor } from '../../../actividades/infrastructure/http/permitir-ejecutor.decorator';
 
 @Controller('actividad/:actividadId/insumoReserva')
+@AccesoActividad()
+@PermitirEjecutor()
     export class actividadInsumoReservaController {
         constructor(
             private readonly reservaInsumoUC: reservarActividadInsumoReservaUseCase,
@@ -26,12 +30,16 @@ import { ajustarCantidadActividadInsumoReservaUseCase } from "../../application/
         }
     
         @Patch(':id')
-        ajustarCantidad(@Param('id', ParseIntPipe) id: number, @Body() dto: ajustarActividadInsumoReservaDto) {
-            return this.ajustarCantidadUC.ejecutar(id, dto.cantidadReserva);
+        ajustarCantidad(
+            @Param('actividadId', ParseIntPipe) actividadId: number,
+            @Param('id', ParseIntPipe) id: number,
+            @Body() dto: ajustarActividadInsumoReservaDto,
+        ) {
+            return this.ajustarCantidadUC.ejecutar(id, dto.cantidadReserva, actividadId);
         }
     
         @Delete(':id')
-        liberar(@Param('id', ParseIntPipe) id: number) {
-            return this.liberarReservaUC.ejecutar(id);
+        liberar(@Param('actividadId', ParseIntPipe) actividadId: number, @Param('id', ParseIntPipe) id: number) {
+            return this.liberarReservaUC.ejecutar(id, actividadId);
         }
     }

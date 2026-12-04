@@ -21,6 +21,9 @@ export class UsuarioMapper {
       creadoEn: orm.creadoEn,
       actualizadoEn: orm.actualizadoEn,
       eliminadoEn: orm.eliminadoEn,
+      solicitudRegistro: orm.solicitudRegistro ?? null,
+      dosPasosActivo: orm.dosPasosActivo ?? false,
+      ubicacion: orm.ubicacion ?? null,
     });
   }
 
@@ -43,6 +46,9 @@ export class UsuarioMapper {
     orm.creadoEn = dominio.obtenerCreadoEn();
     orm.actualizadoEn = dominio.obtenerActualizadoEn();
     orm.eliminadoEn = dominio.obtenerEliminadoEn();
+    orm.solicitudRegistro = dominio.obtenerSolicitudRegistro();
+    orm.dosPasosActivo = dominio.tieneDosPasos();
+    orm.ubicacion = dominio.obtenerUbicacion();
     return orm;
   }
 }
