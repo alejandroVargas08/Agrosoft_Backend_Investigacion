@@ -36,7 +36,12 @@ export class UsuarioRepository implements UsuarioRepositoryPort {
   }
 
   async buscarPorCorreo(correo: string): Promise<Usuario | null> {
-    const orm = await this.repo.findOne({ where: { correo } });
+    const normalizado = (correo ?? '').trim().toLowerCase();
+    if (!normalizado) return null;
+    const orm = await this.repo
+      .createQueryBuilder('usuario')
+      .where('LOWER(TRIM(usuario.correo)) = :correo', { correo: normalizado })
+      .getOne();
     return orm ? UsuarioMapper.aDominio(orm) : null;
   }
 

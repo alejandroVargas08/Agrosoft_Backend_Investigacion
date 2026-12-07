@@ -14,24 +14,28 @@ export class EmailCodesController {
     private readonly restablecerContrasenaUseCase: RestablecerContrasenaUseCase,
   ) {}
 
+  private normalizar(correo: string): string {
+    return (correo ?? '').trim().toLowerCase();
+  }
+
   @Post('enviar')
   async enviar(@Body() dto: EnviarCodigoDto) {
-    await this.generarCodigoUseCase.ejecutar(dto.email, dto.tipo);
+    await this.generarCodigoUseCase.ejecutar(this.normalizar(dto.email), dto.tipo);
     return { mensaje: 'Código enviado correctamente' };
   }
 
   @Post('verificar')
   async verificar(@Body() dto: VerificarCodigoDto) {
-    await this.verificarCodigoUseCase.ejecutar(dto.email, dto.codigo, dto.tipo);
+    await this.verificarCodigoUseCase.ejecutar(this.normalizar(dto.email), dto.codigo, dto.tipo);
     return { mensaje: 'Código verificado correctamente' };
   }
 
   @Post('restablecer')
   async restablecer(@Body() dto: RestablecerContrasenaDto) {
     await this.restablecerContrasenaUseCase.ejecutar({
-    correo: dto.email,
-    token: dto.codigo,
-    nuevaContrasena: dto.nuevaContrasena
+      correo: this.normalizar(dto.email),
+      token: dto.codigo,
+      nuevaContrasena: dto.nuevaContrasena,
     });
     return { mensaje: 'Contraseña restablecida correctamente' };
   }

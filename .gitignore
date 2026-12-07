@@ -65,3 +65,6 @@ cache/
 firebase-admin.json
 datasets/
 modelos/clasificador-rostro.json
+docs/.obsidian/workspace.json
+docs/.obsidian/workspace-mobile.json
+docs/.obsidian/cache
