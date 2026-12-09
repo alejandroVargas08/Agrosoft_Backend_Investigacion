@@ -6,9 +6,13 @@ import { reEstimarActividadHerramientaUseCase } from "../../application/use-case
 import { asignarActividadHerramientaDto } from "../../application/dto/asignar-actividad-herramienta.dto";
 import { reEstimarHorasActividadHerramientaDto } from "../../application/dto/reestimar-actividad-herramienta.dto";
 import { AccesoActividad } from '../../../actividades/infrastructure/http/acceso-actividad.decorator';
+import { PermitirEjecutor } from "../../../actividades/infrastructure/http/permitir-ejecutor.decorator";
 
 @Controller('actividad/:actividadId/herramientas')
 @AccesoActividad()
+// Como en insumos: el aprendiz tambien asigna herramientas, pero solo en una
+// tarea suya que siga abierta (lo revisa ActividadVisibleGuard).
+@PermitirEjecutor()
     export class actividadHerramientaController {
         constructor(
             private readonly asignarHerramientaUC: asignarActividadHerramientaUseCase, 
