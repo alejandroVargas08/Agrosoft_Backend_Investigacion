@@ -43,6 +43,7 @@ export class ObtenerUsuarioUseCase {
       dosPasosActivo: usuario.tieneDosPasos(),
       rolId: usuario.obtenerRolId(),
       rol: rol ? rol.obtenerNombre() : null,
+      avatarUrl: usuario.obtenerAvatarUrl(),
       programaFormacion: programa
         ? {
             nombre: programa.obtenerNombre(),
