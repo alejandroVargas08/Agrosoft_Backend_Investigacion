@@ -99,7 +99,7 @@ export class ImportarAgroVisionUseCase {
     return {
       nombre: ficha.nombreComun,
       tipoEpa,
-      descripcion: [ficha.descripcion, ficha.nombreCientifico ? `Nombre científico: ${ficha.nombreCientifico}.` : null]
+      descripcion: [ficha.descripcion, ficha.nombreCientifico ? `Nombre científico: ${ficha.nombreCientifico.trim().replace(/\.+$/, '')}.` : null]
         .filter(Boolean)
         .join(' ') || ficha.nombreComun,
       sintomas: ficha.sintomas?.trim() || ficha.descripcion?.trim() || 'Sin dato en AgroVisión.',
