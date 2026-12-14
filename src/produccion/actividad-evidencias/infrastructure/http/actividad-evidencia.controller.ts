@@ -139,16 +139,10 @@ export class actividadEvidenciaController {
     @Body('asignacionId') asignacionId: string | undefined,
     @Req() req: Request,
   ) {
-    if (!foto) {
-      throw new BadRequestException('Envía una imagen JPG, PNG o WEBP de máximo 10 MB en el campo "foto"');
-    }
-    await fs.mkdir(CARPETA_EVIDENCIAS, { recursive: true });
-    const nombre = `act${actividadId}-${Date.now()}-${randomUUID().slice(0, 8)}${EXTENSIONES[foto.mimetype]}`;
-    await fs.writeFile(path.join(CARPETA_EVIDENCIAS, nombre), foto.buffer);
-
+    const ruta = await guardarFoto(actividadId, foto);
     const evidencia = await this.registrarEvidenciaUC.ejecutar(actividadId, {
       descripcion: descripcion?.trim() || undefined,
-      imagenes: [`${RUTA_PUBLICA}evidencias/${nombre}`],
+      imagenes: [ruta],
       asignacionId: await this.entregaDe(actividadId, req, asignacionId),
     });
     return conUrls(evidencia, req);
@@ -189,6 +183,26 @@ export class actividadEvidenciaController {
     return conUrls(evidencia, req);
   }
 
+  /** Sube una foto (multipart) y la suma a una evidencia que ya existe. */
+  @Post(':id/fotos')
+  @UseInterceptors(
+    FileInterceptor('foto', {
+      limits: { fileSize: TAMANO_MAXIMO },
+      fileFilter: (_req, archivo, callback) => callback(null, archivo.mimetype in EXTENSIONES),
+    }),
+  )
+  async agregarFoto(
+    @Param('actividadId', ParseIntPipe) actividadId: number,
+    @Param('id', ParseIntPipe) id: number,
+    @UploadedFile() foto: FotoSubida | undefined,
+    @Req() req: Request,
+  ) {
+    await this.evidenciaEditable(actividadId, id, req);
+    const ruta = await guardarFoto(actividadId, foto);
+    const evidencia = await this.agregarImagenUC.ejecutar(id, ruta);
+    return conUrls(evidencia, req);
+  }
+
   @Delete(':id')
   async eliminar(
     @Param('actividadId', ParseIntPipe) actividadId: number,
@@ -198,6 +212,17 @@ export class actividadEvidenciaController {
     await this.evidenciaEditable(actividadId, id, req);
     return this.eliminarEvidenciaUC.ejecutar(id);
   }
+}
+
+/** Guarda la foto en uploads/evidencias y devuelve su ruta pública. */
+async function guardarFoto(actividadId: number, foto: FotoSubida | undefined): Promise<string> {
+  if (!foto) {
+    throw new BadRequestException('Envía una imagen JPG, PNG o WEBP de máximo 10 MB en el campo "foto"');
+  }
+  await fs.mkdir(CARPETA_EVIDENCIAS, { recursive: true });
+  const nombre = `act${actividadId}-${Date.now()}-${randomUUID().slice(0, 8)}${EXTENSIONES[foto.mimetype]}`;
+  await fs.writeFile(path.join(CARPETA_EVIDENCIAS, nombre), foto.buffer);
+  return `${RUTA_PUBLICA}evidencias/${nombre}`;
 }
 
 function relativa(url: string): string {
