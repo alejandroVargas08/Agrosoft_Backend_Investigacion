@@ -23,11 +23,11 @@ export const PERMISOS_POR_FUENTE: Record<FuenteContexto, string[]> = {
   cultivos: ['cultivos.ver', 'lotes.ver'],
   sensores: ['sensores.ver'],
   incidencias: ['incidencias.ver'],
-  inventario: [],
+  inventario: ['inventario.ver'],
   drones: ['vuelos.ver', 'drones.ver'],
   // 'finanzas.ver' no existe entre los 25 permisos del seeder; mientras se crea,
   // finanzas queda para administradores (usuarios.gestionar) e instructores (actividades.asignar).
-  finanzas: ['finanzas.ver', 'usuarios.gestionar', 'actividades.asignar'],
+  finanzas: ['finanzas.ver'],
   usuarios: ['usuarios.gestionar'],
   plagas: ['incidencias.ver'],
 };
