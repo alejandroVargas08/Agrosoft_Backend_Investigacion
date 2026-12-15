@@ -64,6 +64,8 @@ export class ObtenerReporteUseCase {
             clima: filas.map((f) => ({
                 periodo: this.etiqueta(f.inicio, periodo),
                 temperatura: f.temperatura,
+                temperaturaMin: f.temperaturaMin,
+                temperaturaMax: f.temperaturaMax,
                 humedad: f.humedad,
                 uv: f.uv,
             })),

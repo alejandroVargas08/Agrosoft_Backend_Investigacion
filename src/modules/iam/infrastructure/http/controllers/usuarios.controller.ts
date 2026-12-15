@@ -1,4 +1,9 @@
-import { Body, Controller, Delete, ForbiddenException, Get, Param, ParseIntPipe, Patch, Post, Query } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, Param, ParseIntPipe, Patch, Post, Query, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { randomUUID } from 'crypto';
+import { promises as fs } from 'fs';
+import * as path from 'path';
+import { CambiarAvatarUseCase, CARPETA_AVATARES, RUTA_AVATARES } from '../../../application/use-cases/usuarios/cambiar-avatar.use-case';
 import { CrearUsuarioUseCase } from '../../../application/use-cases/usuarios/crear-usuario.use-case';
 import { ActualizarUsuarioUseCase } from '../../../application/use-cases/usuarios/actualizar-usuario.use-case';
 import { LoginUsuarioUseCase } from '../../../application/use-cases/usuarios/login-usuario.use-case';
@@ -24,6 +29,10 @@ import { Autenticado } from '../decorators/autenticado.decorator';
 import { UsuarioActual } from '../decorators/usuario-actual.decorator';
 import { PERMISO_GESTIONAR_USUARIOS, PERMISO_ASIGNAR_ACTIVIDADES } from '../permisos-iam';
 
+/** Foto de perfil: JPG, PNG o WEBP de maximo 5 MB. */
+const TAMANO_MAXIMO_AVATAR = 5 * 1024 * 1024;
+const EXTENSIONES_AVATAR: Record<string, string> = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' };
+
 function validarPropioOAdministrador(usuario: UsuarioAutenticado, id: number): void {
   if (usuario.id !== id && !usuario.permisos.includes(PERMISO_GESTIONAR_USUARIOS)) {
     throw new ForbiddenException('Solo puedes consultar o editar tu propio perfil');
@@ -43,6 +52,7 @@ export class UsuarioController {
     private readonly loginRostroUseCase: LoginRostroUseCase,
     private readonly reconocimiento: ReconocimientoRostroService,
     private readonly loginBiometricoUseCase: LoginBiometricoUseCase,
+    private readonly cambiarAvatarUseCase: CambiarAvatarUseCase,
   ) {}
 
   @Post()
@@ -83,6 +93,33 @@ export class UsuarioController {
   @Autenticado()
   async actualizarMiPerfil(@UsuarioActual() usuario: UsuarioAutenticado, @Body() dto: ActualizarMiPerfilDto) {
     await this.actualizarUsuarioUseCase.ejecutar(usuario.id, dto);
+    return this.obtenerUsuarioUseCase.ejecutar(usuario.id);
+  }
+
+  @Post('mi-perfil/foto')
+  @Autenticado()
+  @UseInterceptors(
+    FileInterceptor('foto', {
+      limits: { fileSize: TAMANO_MAXIMO_AVATAR },
+      fileFilter: (_req, archivo, callback) => callback(null, archivo.mimetype in EXTENSIONES_AVATAR),
+    }),
+  )
+  async subirMiFoto(
+    @UsuarioActual() usuario: UsuarioAutenticado,
+    @UploadedFile() foto: { buffer: Buffer; mimetype: string } | undefined,
+  ) {
+    if (!foto) throw new BadRequestException('Envía una imagen JPG, PNG o WEBP de máximo 5 MB en el campo "foto"');
+    await fs.mkdir(CARPETA_AVATARES, { recursive: true });
+    const nombre = `u${usuario.id}-${Date.now()}-${randomUUID().slice(0, 8)}${EXTENSIONES_AVATAR[foto.mimetype]}`;
+    await fs.writeFile(path.join(CARPETA_AVATARES, nombre), foto.buffer);
+    await this.cambiarAvatarUseCase.ejecutar(usuario.id, `${RUTA_AVATARES}${nombre}`);
+    return this.obtenerUsuarioUseCase.ejecutar(usuario.id);
+  }
+
+  @Delete('mi-perfil/foto')
+  @Autenticado()
+  async quitarMiFoto(@UsuarioActual() usuario: UsuarioAutenticado) {
+    await this.cambiarAvatarUseCase.ejecutar(usuario.id, null);
     return this.obtenerUsuarioUseCase.ejecutar(usuario.id);
   }
 

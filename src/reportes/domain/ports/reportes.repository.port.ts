@@ -16,6 +16,8 @@ export interface FinanzasPorPeriodo {
 export interface ClimaPorPeriodo {
     inicio: Date;
     temperatura: number | null;
+    temperaturaMin: number | null;
+    temperaturaMax: number | null;
     humedad: number | null;
     uv: number | null;
 }

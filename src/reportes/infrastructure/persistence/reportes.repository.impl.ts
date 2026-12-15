@@ -138,6 +138,8 @@ export class ReportesRepositoryImpl implements ReportesRepositoryPort {
             `
             SELECT date_trunc('${u}', x.fecha) AS inicio,
                    AVG(x.valor) FILTER (WHERE x.medida = 'temperatura') AS temperatura,
+                   MIN(x.valor) FILTER (WHERE x.medida = 'temperatura') AS temperatura_min,
+                   MAX(x.valor) FILTER (WHERE x.medida = 'temperatura') AS temperatura_max,
                    AVG(x.valor) FILTER (WHERE x.medida = 'humedad') AS humedad,
                    AVG(x.valor) FILTER (WHERE x.medida = 'uv') AS uv
             FROM (${ReportesRepositoryImpl.LECTURAS}) x
@@ -152,6 +154,8 @@ export class ReportesRepositoryImpl implements ReportesRepositoryPort {
         return filas.map((f: any) => ({
             inicio: new Date(f.inicio),
             temperatura: redondear(f.temperatura),
+            temperaturaMin: redondear(f.temperatura_min),
+            temperaturaMax: redondear(f.temperatura_max),
             humedad: redondear(f.humedad),
             uv: redondear(f.uv),
         }));

@@ -14,6 +14,8 @@ export class PerfilUsuarioResponseDto {
   rolId: number;
   /** El nombre del rol, para no obligar al frontend a resolverlo. */
   rol: string | null;
+  /** Ruta de la foto de perfil (/uploads/avatares/...), o null si no tiene. */
+  avatarUrl: string | null;
   programaFormacion: {
     nombre: string;
     tipo: string;

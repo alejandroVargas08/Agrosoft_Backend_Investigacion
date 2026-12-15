@@ -5,6 +5,7 @@ import type { IaProviderPort } from '../../domain/ports/ia-provider.port';
 import { CONVERSACION_IA_REPOSITORY } from '../../domain/ports/conversacion-ia.repository.token';
 import { MENSAJE_IA_REPOSITORY } from '../../domain/ports/mensaje-ia.repository.token';
 import { PoliticaPersistenciaMensajesService } from '../services/politica-persistencia-mensajes.service';
+import { ahoraEnColombia, primerMensaje } from '../services/hora-colombia';
 
 const CONTEXTO_SISTEMA =
   'Eres AgroBot, el asistente agrícola de AgroSoft, la plataforma del SENA para gestionar la unidad productiva. ' +
@@ -19,7 +20,6 @@ const INSTRUCCION_IMAGENES =
 const SIN_DATOS_DE_LA_FINCA =
   'En esta consulta NO tienes datos de la finca. Nunca inventes cifras, montos, tareas, lotes, cultivos, sensores ni nombres. ' +
   'Si preguntan por datos de la finca, di que no tienes esa información en este momento y responde solo con conocimiento agrícola general.';
-const PRIMER_MENSAJE = 'Es el primer mensaje de esta conversación: saluda al usuario por su nombre una sola vez al inicio.';
 const CONVERSACION_EN_CURSO =
   'La conversación ya está en curso y ya saludaste: NO vuelvas a saludar ni a decir "hola" ni el nombre del usuario al inicio. Ve directo a la respuesta.';
 const SALUDO_INICIAL = /^\s*[¡!]?\s*(hola|buen[oa]s\s+(d[ií]as|tardes|noches)|saludos)\b[^.!?\n]*[.!?]?\s*/i;
@@ -67,7 +67,8 @@ export class EnviarImagenesConversacionUseCase {
       CONTEXTO_SISTEMA,
       FORMATO,
       INSTRUCCION_IMAGENES,
-      enCurso ? CONVERSACION_EN_CURSO : PRIMER_MENSAJE,
+      `Fecha y hora actual en Colombia: ${ahoraEnColombia().texto}.`,
+      enCurso ? CONVERSACION_EN_CURSO : primerMensaje(ahoraEnColombia().saludo),
       props.contexto ?? SIN_DATOS_DE_LA_FINCA,
       historialTexto ? `Conversación previa:\n${historialTexto}` : '',
       `Consulta del usuario: ${props.mensaje}`,

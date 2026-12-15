@@ -17,6 +17,7 @@ import { EliminarUsuarioUseCase } from './application/use-cases/usuarios/elimina
 import { USUARIO_REPOSITORY } from './domain/ports/usuario.repository.token';
 import { ListarUsuariosUseCase } from './application/use-cases/usuarios/listar-usuarios.use-case';
 import { ObtenerUsuarioUseCase } from './application/use-cases/usuarios/obtener-usuario.use-case';
+import { CambiarAvatarUseCase } from './application/use-cases/usuarios/cambiar-avatar.use-case';
 import { AdministrarUsuarioUseCase } from './application/use-cases/usuarios/administrar-usuario.use-case';
 import { AccesoAprendicesService } from './application/services/acceso-aprendices.service';
 
@@ -156,6 +157,7 @@ import { PermisosGuard } from './infrastructure/http/guards/permisos.guard';
     EliminarUsuarioUseCase,
     ListarUsuariosUseCase,
     ObtenerUsuarioUseCase,
+    CambiarAvatarUseCase,
     AdministrarUsuarioUseCase,
     { provide: USUARIO_REPOSITORY, useClass: UsuarioRepository },
 

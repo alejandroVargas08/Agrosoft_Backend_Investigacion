@@ -27,6 +27,9 @@ export interface FilaFinanzas {
 export interface FilaClima {
     periodo: string;
     temperatura: number | null;
+    /** La mas baja y la mas alta del tramo: el promedio solo se ve casi plano */
+    temperaturaMin: number | null;
+    temperaturaMax: number | null;
     humedad: number | null;
     uv: number | null;
 }
